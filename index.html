@@ -13,6 +13,16 @@
 const TOOL='https://script.google.com/macros/s/AKfycbxsVNlugaICcn7Xg_U61hMjhGC41e7WpN2RSi55G-25anzGUPTEhEY2jiqKneLHJeM/exec';
 const f=document.createElement('iframe'),learn=new URLSearchParams(location.search).get('page')==='learn';
 if(learn)document.title='教科書';
+// ログインや設定をこのページで預かる（中の画面に覚えさせると、ブラウザによっては画面を移るたびに消されるため）
+const PRE='mk:',inside=w=>{try{while(w&&w!==f.contentWindow){if(w===w.parent)return false;w=w.parent}return !!w}catch(e){return false}};
+addEventListener('message',e=>{
+  const d=e.data;if(!d||!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin)||!inside(e.source))return;
+  try{
+    if(d.mk==='set'&&typeof d.k==='string'){d.v==null?localStorage.removeItem(PRE+d.k):localStorage.setItem(PRE+d.k,String(d.v))}
+    if(d.mk==='get'){const v={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(PRE))v[k.slice(3)]=localStorage.getItem(k)}
+      e.source.postMessage({mk:'all',v},e.origin)}
+  }catch(x){if(d.mk==='get')e.source.postMessage({mk:'all',v:{}},e.origin)}
+});
 f.title=document.title;f.allow='clipboard-write; microphone; autoplay; fullscreen';f.src=TOOL+location.search;
 document.body.appendChild(f);
 </script>
